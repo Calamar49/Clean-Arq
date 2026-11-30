@@ -102,6 +102,18 @@ Guía 09: la aplicación corre con un usuario sin privilegios en vez de root.
 
 **`.dockerignore`.** Evita copiar `bin/` y `obj/` al contexto de construcción.
 
+**Uso de la CLI en lugar del asistente gráfico de Visual Studio.** El proyecto se construyó
+cuando Visual Studio todavía no estaba instalado en el equipo de trabajo; `dotnet new webapi`
+genera exactamente la misma plantilla que produce el asistente. Visual Studio 2026 Community
+(versión 18.10.2) se instaló después y se usó para inspeccionar el proyecto ya construido.
+
+**Corrección de una vulnerabilidad conocida en una dependencia transitiva.** `Pomelo.EntityFrameworkCore.MySql`
+arrastra `MySqlConnector` 2.4.0, con una vulnerabilidad de severidad media publicada
+([GHSA-473q-m89c-ghf8](https://github.com/advisories/GHSA-473q-m89c-ghf8)): exposición de la
+contraseña en modo TLS sin configurar. Se fijó explícitamente `MySqlConnector` en la versión
+`2.6.2` (la restricción de Pomelo es un mínimo, no una versión fija), eliminando la advertencia
+sin ningún conflicto. Compilación verificada con 0 advertencias tras el cambio.
+
 ## Nota sobre un error del enunciado
 
 La sección 4 (Requisitos) de la guía menciona *"PostgreSQL en contenedor mediante Docker"*. Es una
