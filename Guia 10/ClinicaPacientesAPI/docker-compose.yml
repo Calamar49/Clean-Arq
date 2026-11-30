@@ -1,0 +1,38 @@
+services:
+  # Servicio de base de datos MySQL.
+  DB:
+    image: mysql:8.0
+    container_name: clinica-mysql-contenedor
+    restart: always
+    environment:
+      # Contraseña del usuario root.
+      MYSQL_ROOT_PASSWORD: 12345678
+
+      # Nombre de la base de datos que MySQL creará automáticamente.
+      MYSQL_DATABASE: BDClinica
+    ports:
+      # Puerto del host : puerto interno del contenedor
+      - "3307:3306"
+    volumes:
+      - clinica_mysql_datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p12345678"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Servicio de la API ASP.NET Core.
+  api:
+    build: .
+    container_name: clinica-api-contenedor
+    restart: always
+    depends_on:
+      # Indica que la API depende de la base de datos.
+      DB:
+        condition: service_healthy
+    ports:
+      # La API estará disponible en localhost:8080
+      - "8080:8080"
+
+volumes:
+  clinica_mysql_datos:
